@@ -269,6 +269,13 @@ dialog.ync-dialog::backdrop { background: rgba(23, 37, 35, 0.55); backdrop-filte
 .field[aria-invalid="true"] { border-color: #a23b2a; box-shadow: 0 0 0 3px #f3d9d3; }
 textarea.field { resize: vertical; line-height: 1.5; }
 
+/* Guided tour */
+.tour-step { animation: tour-in 0.3s var(--ease-soft) both; }
+@keyframes tour-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after {

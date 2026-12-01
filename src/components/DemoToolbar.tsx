@@ -64,7 +64,7 @@ export function DemoToolbar() {
                 <Icon name="gift" size={15} />
                 Candidate
               </NavLink>
-              <NavLink to="/studio" className={item(onStudio)} aria-current={onStudio ? 'page' : undefined}>
+              <NavLink to="/studio" data-tour="to-studio" className={item(onStudio)} aria-current={onStudio ? 'page' : undefined}>
                 <Icon name="edit" size={15} />
                 Studio
               </NavLink>

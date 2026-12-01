@@ -7,6 +7,7 @@ import { useDemo } from '../state/store';
 import { Monogram, Seal } from '../components/illustrations';
 import { Icon } from '../components/ui';
 import { EnvelopeScreen } from './Envelope';
+import { Tour, tourSeen, useTour, type TourStep } from '../components/Tour';
 import { FirstDayPass, Hero, People, WelcomeNote } from './SectionsA';
 import { Checklist, Documents, Gifts, useChecklist } from './SectionsB';
 import { Journey, QuickAnswers } from './SectionsC';
@@ -145,6 +146,14 @@ function PackageView({ justOpened }: { justOpened: boolean }) {
   );
 }
 
+const CANDIDATE_HINT: TourStep[] = [
+  {
+    anchors: ['[data-tour="to-studio"]'],
+    title: 'This is what your candidate sees',
+    body: 'Have a look around: tick off the checklist, choose a gift, ask a question. Then tap Studio here to see how it all shows up for you as the recruiter.',
+  },
+];
+
 export default function CandidatePage() {
   const { state, pkg, preview, markOpened } = useDemo();
   const [params] = useSearchParams();
@@ -164,6 +173,8 @@ export default function CandidatePage() {
   }, [pkg.candidateName]);
 
   const opened = Boolean(state.progress.openedAt) || (startInside && !autoOpened.current);
+  // Shown once, and only to someone who arrived through the studio tour.
+  const hint = useTour('candidate', opened && !preview && tourSeen('studio'), 1400);
   if (!opened)
     return (
       <EnvelopeScreen
@@ -173,5 +184,10 @@ export default function CandidatePage() {
         }}
       />
     );
-  return <PackageView justOpened={justOpened} />;
+  return (
+    <>
+      <PackageView justOpened={justOpened} />
+      <Tour steps={CANDIDATE_HINT} open={hint.open} onClose={hint.close} label="Demo tip" />
+    </>
+  );
 }

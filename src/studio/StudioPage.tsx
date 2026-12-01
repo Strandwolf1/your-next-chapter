@@ -9,6 +9,7 @@ import { Button, Dialog, Icon, useFeedback } from '../components/ui';
 import { Monogram } from '../components/illustrations';
 import { ResetDialog } from '../components/DemoToolbar';
 import { Editor } from './Editor';
+import { Tour, useTour, type TourStep } from '../components/Tour';
 
 /* ---------- Live preview ---------- */
 
@@ -259,7 +260,7 @@ function Engagement() {
   const gift = p.gift ? giftById(p.gift.id) : null;
   const replyLabel = { email: 'email', whatsapp: 'WhatsApp', call: 'a call' } as const;
   return (
-    <section aria-labelledby="engagement-h" className="paper rounded-2xl border border-line p-5 shadow-card sm:p-6">
+    <section aria-labelledby="engagement-h" data-tour="engagement" className="paper rounded-2xl border border-line p-5 shadow-card sm:p-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="engagement-h" className="text-[1.3rem] font-medium leading-tight">
           Candidate engagement
@@ -344,6 +345,43 @@ export default function StudioPage() {
   const { errors, warnings } = useMemo(() => validatePackage(pkg), [pkg]);
   const errorKeys = Object.keys(errors);
   const sent = state.delivery.sentAt;
+  const tour = useTour('studio', true);
+  const who = firstName(pkg.candidateName) || 'your candidate';
+  const tourSteps: TourStep[] = useMemo(
+    () => [
+      {
+        anchors: ['[data-tour="title"]'],
+        title: 'Welcome to the studio',
+        body: `You’ve just placed ${who}${pkg.employer ? ` at ${pkg.employer}` : ''}. This is where you put together a personal welcome package to send before their first day. Here’s a 30-second tour.`,
+      },
+      {
+        anchors: ['[data-tour="edit"]', '[data-tour="toggle"]'],
+        title: 'Make it personal',
+        body: 'Change anything in the editor: the role, the first-day details, your welcome note, the people they’ll meet, the gift options and even the colour.',
+      },
+      {
+        anchors: ['[data-tour="preview"]', '[data-tour="toggle"]'],
+        title: 'See it as you type',
+        body: `The live preview shows exactly what ${who} will see on their phone. It updates the moment you change something.`,
+      },
+      {
+        anchors: ['[data-tour="deliver"]'],
+        title: 'Send it your way',
+        body: `Preview the email or WhatsApp message that carries ${who}’s link, then press Simulate send. This is a demo, so nothing is really sent.`,
+      },
+      {
+        anchors: ['[data-tour="engagement"]', '[data-tour="toggle"]'],
+        title: 'See how it lands',
+        body: `Once ${who} opens the package, this fills in: whether they opened it, what they’ve ticked off, the gift they chose and any question they asked you.`,
+      },
+      {
+        anchors: ['[data-tour="open-candidate"]'],
+        title: `Now try it as ${who}`,
+        body: 'Open the package the way your candidate would. When you’re done, use the Demo bar at the bottom of the screen to come back here.',
+      },
+    ],
+    [who, pkg.employer],
+  );
 
   useEffect(() => {
     document.title = `Studio · ${pkg.candidateName || 'Welcome package'} · ${AGENCY.name}`;
@@ -365,7 +403,7 @@ export default function StudioPage() {
       <header className="border-b border-line bg-ivory">
         <div className="mx-auto max-w-[92rem] px-4 py-5 sm:px-8">
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3" data-tour="title">
               <Monogram size={38} />
               <div>
                 <p className="kicker text-accent-strong">{AGENCY.name} · Studio</p>
@@ -392,7 +430,7 @@ export default function StudioPage() {
           </div>
 
           <div className="mt-5 flex flex-wrap gap-2">
-            <Button onClick={() => navigate(`/welcome/${slugFor(pkg)}`)}>
+            <Button data-tour="open-candidate" onClick={() => navigate(`/welcome/${slugFor(pkg)}`)}>
               <Icon name="eye" /> Preview candidate package
             </Button>
             <Button
@@ -404,6 +442,7 @@ export default function StudioPage() {
             >
               <Icon name="link" /> Copy demo link
             </Button>
+            <div className="flex flex-wrap gap-2" data-tour="deliver">
             <Button variant="secondary" onClick={() => setDialog('email')}>
               <Icon name="mail" /> Preview email
             </Button>
@@ -413,15 +452,19 @@ export default function StudioPage() {
             <Button variant="secondary" onClick={() => setDialog('send')}>
               <Icon name="send" size={16} /> Simulate send
             </Button>
+            </div>
             <Button variant="ghost" onClick={() => setDialog('reset')}>
               <Icon name="reset" size={16} /> Reset demo
+            </Button>
+            <Button variant="ghost" onClick={tour.start}>
+              <Icon name="chat" size={16} /> How it works
             </Button>
           </div>
         </div>
       </header>
 
       <div className="mx-auto max-w-[92rem] px-4 pt-5 sm:px-8 lg:hidden">
-        <div role="group" aria-label="Studio view" className="flex rounded-full border border-line-strong bg-paper p-1">
+        <div role="group" aria-label="Studio view" data-tour="toggle" className="flex rounded-full border border-line-strong bg-paper p-1">
           <button type="button" aria-pressed={pane === 'edit'} onClick={() => setPane('edit')} className={tab(pane === 'edit')}>
             Edit package
           </button>
@@ -435,13 +478,13 @@ export default function StudioPage() {
         <div className={`min-w-0 space-y-5 ${pane === 'edit' ? '' : 'hidden lg:block'}`}>
           <Engagement />
           <ActivityLog />
-          <div className="flex items-center gap-3 pt-3">
+          <div className="flex items-center gap-3 pt-3" data-tour="edit">
             <h2 className="text-[1.6rem] font-medium">Edit the package</h2>
             <span aria-hidden="true" className="h-px flex-1 bg-line-strong" />
           </div>
           <Editor errors={errors} warnings={warnings} />
         </div>
-        <aside aria-label="Live candidate preview" className={`lg:sticky lg:top-5 ${pane === 'preview' ? '' : 'hidden lg:block'}`}>
+        <aside aria-label="Live candidate preview" data-tour="preview" className={`lg:sticky lg:top-5 ${pane === 'preview' ? '' : 'hidden lg:block'}`}>
           <PreviewPane />
         </aside>
       </main>
@@ -450,6 +493,7 @@ export default function StudioPage() {
       <WhatsAppDialog open={dialog === 'whatsapp'} onClose={() => setDialog(null)} onSend={() => setDialog('send')} />
       <SendDialog open={dialog === 'send'} onClose={() => setDialog(null)} errors={errors} />
       <ResetDialog open={dialog === 'reset'} onClose={() => setDialog(null)} />
+      <Tour steps={tourSteps} open={tour.open && dialog === null} onClose={tour.close} finalAction={{ label: `Open as ${who}`, onClick: () => navigate(`/welcome/${slugFor(pkg)}`) }} />
     </div>
   );
 }
