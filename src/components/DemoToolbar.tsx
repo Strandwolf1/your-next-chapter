@@ -3,6 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { slugFor } from '../lib/derive';
 import { useDemo } from '../state/store';
 import { Button, Dialog, Icon, useFeedback } from './ui';
+import { resetTours } from './Tour';
 
 export function ResetDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { reset } = useDemo();
@@ -23,6 +24,7 @@ export function ResetDialog({ open, onClose }: { open: boolean; onClose: () => v
             data-autofocus
             onClick={() => {
               reset();
+              resetTours();
               onClose();
               window.scrollTo(0, 0);
               toast('Demo reset to its original state');
@@ -34,7 +36,7 @@ export function ResetDialog({ open, onClose }: { open: boolean; onClose: () => v
       }
     >
       <p className="leading-relaxed text-ink-soft">
-        This restores the original Alex Morgan package and clears every edit, the sealed envelope, checklist progress, gift choice, questions, check-in response and the activity log.
+        This restores the original Alex Morgan package and clears every edit, the sealed envelope, checklist progress, gift choice, questions, check-in response and the activity log. The quick tour will play again.
       </p>
     </Dialog>
   );

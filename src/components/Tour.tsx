@@ -26,14 +26,36 @@ function markSeen(id: string) {
   }
 }
 
+const TOUR_IDS = ['studio', 'candidate'];
+const RESET_EVENT = 'ync:tour-reset';
+
+/** Forget that the tours were seen, so they play again (used by Reset demo). */
+export function resetTours() {
+  try {
+    TOUR_IDS.forEach((id) => localStorage.removeItem(key(id)));
+  } catch {
+    /* storage unavailable */
+  }
+  window.dispatchEvent(new Event(RESET_EVENT));
+}
+
 /** Opens the tour once per browser (when `auto` is true); `start` replays it on demand. */
 export function useTour(id: string, auto: boolean, delay = 700) {
   const [open, setOpen] = useState(false);
+  const [resets, setResets] = useState(0);
+  useEffect(() => {
+    const onReset = () => {
+      setOpen(false);
+      setResets((n) => n + 1);
+    };
+    window.addEventListener(RESET_EVENT, onReset);
+    return () => window.removeEventListener(RESET_EVENT, onReset);
+  }, []);
   useEffect(() => {
     if (!auto || tourSeen(id)) return;
     const t = window.setTimeout(() => setOpen(true), delay);
     return () => window.clearTimeout(t);
-  }, [id, auto, delay]);
+  }, [id, auto, delay, resets]);
   const start = useCallback(() => setOpen(true), []);
   const close = useCallback(() => {
     markSeen(id);
