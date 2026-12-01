@@ -4,7 +4,7 @@ import type { GiftId } from '../data/types';
 import { buildDocument, DOC_IDS, docToText, firstName, NUMBER_WORDS, slugFor, type DocId } from '../lib/derive';
 import { downloadFile } from '../lib/ics';
 import { useDemo } from '../state/store';
-import { Button, Dialog, Icon, SectionHeading, useFeedback } from '../components/ui';
+import { Button, Dialog, Icon, SectionHeading, useFeedback, useSeen } from '../components/ui';
 import { GiftArt } from '../components/illustrations';
 import { DocView } from '../components/DocView';
 import { useAutoTick } from './useAutoTick';
@@ -221,9 +221,10 @@ export function Documents() {
     setOpenId(id);
     if (id === 'first-day-guide') tick('read-guide');
   };
+  const ref = useSeen<HTMLElement>(() => tick('read-guide'), true, 1200, 0.3);
 
   return (
-    <section id="documents" aria-labelledby="documents-title" className="scroll-mt-24">
+    <section ref={ref} id="documents" aria-labelledby="documents-title" className="scroll-mt-24">
       <p className="kicker mb-3 flex items-center gap-3 text-accent-strong">
         <span className="h-px w-8 bg-accent" aria-hidden="true" />
         Your starter documents

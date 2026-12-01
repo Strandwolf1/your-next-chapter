@@ -156,9 +156,9 @@ export interface ChecklistDef {
 export const CHECKLIST: ChecklistDef[] = [
   { id: 'read-note', label: 'Read my welcome note', section: 'note', target: 'welcome-note', how: 'Ticks itself when you read the note' },
   { id: 'review-details', label: 'Review my first-day details', section: 'firstDay', target: 'first-day', how: 'Ticks itself when you view your pass' },
-  { id: 'meet-people', label: 'Meet my manager and buddy', section: 'people', target: 'people', how: 'Open both introductions' },
-  { id: 'read-guide', label: 'Read the getting-started guide', section: 'documents', target: 'documents', how: 'Open the first-day guide' },
-  { id: 'choose-gift', label: 'Choose my welcome gift', section: 'gifts', target: 'gift', how: 'Confirm a gift below' },
+  { id: 'meet-people', label: 'Meet my manager and buddy', section: 'people', target: 'people', how: 'Ticks itself when you meet your people' },
+  { id: 'read-guide', label: 'Read the getting-started guide', section: 'documents', target: 'documents', how: 'Ticks itself when you reach your documents' },
+  { id: 'choose-gift', label: 'Choose my welcome gift', section: 'gifts', target: 'gift', how: 'Ticks when you confirm your gift' },
 ];
 
 export function emptyProgress(): Progress {

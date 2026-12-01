@@ -105,7 +105,7 @@ export function Hero({ headingRef }: { headingRef: React.RefObject<HTMLHeadingEl
 export function WelcomeNote() {
   const { pkg } = useDemo();
   const tick = useAutoTick();
-  const ref = useSeen<HTMLDivElement>(() => tick('read-note'), true, 2200);
+  const ref = useSeen<HTMLDivElement>(() => tick('read-note'), true, 1200, 0.4);
   const r = pkg.people.recruiter;
   return (
     <div ref={ref} id="welcome-note" className="paper relative scroll-mt-24 rounded-[1.75rem] border border-line p-7 shadow-card sm:p-11 lg:-rotate-[0.6deg]">
@@ -145,7 +145,7 @@ export function FirstDayPass() {
   const { pkg } = useDemo();
   const { toast, copy } = useFeedback();
   const tick = useAutoTick();
-  const ref = useSeen<HTMLDivElement>(() => tick('review-details'), true, 2200);
+  const ref = useSeen<HTMLDivElement>(() => tick('review-details'), true, 1200, 0.3);
   const d = formatDayMonth(pkg.startDate);
   const address = fullAddress(pkg);
   const buddy = pkg.people.buddy;
@@ -341,6 +341,8 @@ export function People() {
   const [open, setOpen] = useState<Record<PersonKey, boolean>>({ manager: false, buddy: false, recruiter: false });
   const [met, setMet] = useState<Record<PersonKey, boolean>>({ manager: false, buddy: false, recruiter: false });
 
+  // Ticks once the section has been on screen for a moment, or as soon as both introductions are opened.
+  const ref = useSeen<HTMLElement>(() => tick('meet-people'), true, 1200, 0.3);
   useEffect(() => {
     if (met.manager && met.buddy) tick('meet-people');
   }, [met, tick]);
@@ -351,7 +353,7 @@ export function People() {
   };
 
   return (
-    <section id="people" aria-labelledby="people-title" className="scroll-mt-24">
+    <section ref={ref} id="people" aria-labelledby="people-title" className="scroll-mt-24">
       <SectionHeading id="people-title" kicker="Meet your people" title="Three friendly faces before you walk in." intro={`${personFirst(pkg, 'manager')} and ${personFirst(pkg, 'buddy')} are expecting you at ${pkg.employer}. ${personFirst(pkg, 'recruiter')} from ${AGENCY.name} stays close too.`} />
       <div className="mt-9 grid items-start gap-5 lg:grid-cols-12">
         {(['manager', 'buddy', 'recruiter'] as const).map((k) => (

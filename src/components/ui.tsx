@@ -214,7 +214,7 @@ export function useNow(intervalMs = 30_000): Date {
 }
 
 /** Calls `onSeen` once the element has been mostly visible for `dwell` ms. */
-export function useSeen<T extends HTMLElement>(onSeen: () => void, enabled: boolean, dwell = 1600) {
+export function useSeen<T extends HTMLElement>(onSeen: () => void, enabled: boolean, dwell = 1600, threshold = 0.55) {
   const ref = useRef<T>(null);
   const cb = useRef(onSeen);
   cb.current = onSeen;
@@ -227,14 +227,14 @@ export function useSeen<T extends HTMLElement>(onSeen: () => void, enabled: bool
         window.clearTimeout(timer);
         if (entry.isIntersecting) timer = window.setTimeout(() => cb.current(), dwell);
       },
-      { threshold: 0.55 },
+      { threshold },
     );
     io.observe(el);
     return () => {
       window.clearTimeout(timer);
       io.disconnect();
     };
-  }, [enabled, dwell]);
+  }, [enabled, dwell, threshold]);
   return ref;
 }
 
